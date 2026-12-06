@@ -67,7 +67,23 @@ func parseTime(s string) (int64, error) {
 
 	for _, layout := range []string{"2006-01-02 15:04", "2006-01-02"} {
 		if t, err := time.Parse(layout, parts[1]); err == nil {
-			return strconv.ParseInt(fmt.Sprintf("%s%d", parts[0], t.Unix()), 10, 64)
+
+			time := t.Unix()
+			if time < 0 {
+				// we cant handle negative numbers in our time, so invert, then invert the invert if unix is negative at the end
+				time = -time
+			}
+
+			n, err := strconv.ParseInt(fmt.Sprintf("%s%d", parts[0], time), 10, 64)
+			if err != nil {
+				return 0, fmt.Errorf("failed to parse time as int: %w", err)
+			}
+
+			if t.Unix() < 0 {
+				n = -n
+			}
+
+			return n, nil
 		}
 	}
 	return 0, fmt.Errorf("%q is not a valid date", s)

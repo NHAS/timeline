@@ -2,6 +2,7 @@ package main
 
 import (
 	"fmt"
+	"log"
 	"net/http"
 	"net/url"
 	"strings"
@@ -35,7 +36,7 @@ func (a *App) createCharacter(w http.ResponseWriter, r *http.Request) {
 	date := strings.TrimSpace(r.FormValue("start_age")) + "-" + strings.TrimSpace(r.FormValue("start_time"))
 
 	if _, err := parseTime(date); err != nil {
-
+		log.Printf("could not parse date %q: %v", date, err)
 		redirect(w, r, charactersURL(id, "date"))
 		return
 	}
